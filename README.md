@@ -7,6 +7,7 @@
 | Апта | Тақырып | Не жасалды | Толығырақ |
 |:---:|---|---|---|
 | 8 | РК1; BUILD SPRINT: каркас Liquidity Vault | Config аккаунты, пайдаланушы PDA-сы, share-токен | [docs/week-08.md](docs/week-08.md) |
+| 9 | Vault: депозит және share-токендер | `deposit` — токен салу → share алу | [docs/week-09.md](docs/week-09.md) |
 
 ## Іске қосу
 

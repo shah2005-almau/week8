@@ -1,8 +1,7 @@
-//! # Liquidity Vault — Week 8: каркас
+//! # Liquidity Vault — Week 9: депозит және share-токендер
 //!
-//! Пайдаланушы токендерін қабылдап, оларды ликвидтілік пулында сақтайтын
-//! DeFi-vault. Бұл аптада тек каркас: config аккаунты, пайдаланушы PDA-сы
-//! және share-токен минті.
+//! Пайдаланушы токендерін vault-қа салады және өз үлесін білдіретін
+//! share-токендер алады.
 
 use anchor_lang::prelude::*;
 
@@ -10,6 +9,7 @@ pub mod constants;
 pub mod errors;
 pub mod events;
 pub mod instructions;
+pub mod math;
 pub mod state;
 
 use instructions::*;
@@ -28,6 +28,11 @@ pub mod liquidity_vault {
     /// Пайдаланушы позициясын ашу
     pub fn init_user(ctx: Context<InitUser>) -> Result<()> {
         init_user::handler(ctx)
+    }
+
+    /// Депозит: токен салу → share-токен алу
+    pub fn deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
+        deposit::handler(ctx, amount)
     }
 
     /// Әкімші баптаулары

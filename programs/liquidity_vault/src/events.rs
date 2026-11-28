@@ -21,3 +21,12 @@ pub struct ConfigUpdated {
     pub deposit_cap: u64,
     pub paused: bool,
 }
+
+#[event]
+pub struct DepositEvent {
+    pub vault: Pubkey,
+    pub user: Pubkey,
+    pub amount: u64,
+    pub shares: u64,
+    pub total_assets: u64,
+}

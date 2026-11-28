@@ -26,4 +26,10 @@ pub enum VaultError {
     SlippageNotSet,
     #[msg("Received less than the minimum amount out")]
     SlippageExceeded,
+    #[msg("Strategy already has an open position")]
+    PositionAlreadyOpen,
+    #[msg("Strategy has no open position")]
+    NoOpenPosition,
+    #[msg("Invalid tick range")]
+    InvalidTickRange,
 }

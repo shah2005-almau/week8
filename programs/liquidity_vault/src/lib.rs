@@ -6,6 +6,7 @@
 //! - 8–10 апта: vault, депозит, шығару (PDA + CPI)
 //! - 11 апта: Raydium CLMM пулы және vault стратегиясы
 //! - 12 апта: vault-тан Raydium арқылы swap (slippage шектеуімен)
+//! - 13 апта: vault атынан CLMM позициясы — ашу, комиссия, жабу, ауыстыру
 
 use anchor_lang::prelude::*;
 
@@ -68,6 +69,47 @@ pub mod liquidity_vault {
         a_to_b: bool,
     ) -> Result<()> {
         raydium_swap::handler(ctx, amount_in, minimum_amount_out, a_to_b)
+    }
+
+    /// Таңдалған баға диапазонында CLMM позициясын ашу (13-апта)
+    #[allow(clippy::too_many_arguments)]
+    pub fn open_position<'info>(
+        ctx: Context<'_, '_, 'info, 'info, StrategyOp<'info>>,
+        tick_lower: i32,
+        tick_upper: i32,
+        tick_array_lower_start: i32,
+        tick_array_upper_start: i32,
+        liquidity: u128,
+        amount_0_max: u64,
+        amount_1_max: u64,
+    ) -> Result<()> {
+        raydium_position::open_handler(
+            ctx,
+            tick_lower,
+            tick_upper,
+            tick_array_lower_start,
+            tick_array_upper_start,
+            liquidity,
+            amount_0_max,
+            amount_1_max,
+        )
+    }
+
+    /// Ликвидтілікті азайту; liquidity = 0 — комиссия жинау
+    pub fn decrease_liquidity<'info>(
+        ctx: Context<'_, '_, 'info, 'info, StrategyOp<'info>>,
+        liquidity: u128,
+        amount_0_min: u64,
+        amount_1_min: u64,
+    ) -> Result<()> {
+        raydium_position::decrease_handler(ctx, liquidity, amount_0_min, amount_1_min)
+    }
+
+    /// Бос позицияны жабу
+    pub fn close_position<'info>(
+        ctx: Context<'_, '_, 'info, 'info, StrategyOp<'info>>,
+    ) -> Result<()> {
+        raydium_position::close_handler(ctx)
     }
 
     /// Әкімші баптаулары

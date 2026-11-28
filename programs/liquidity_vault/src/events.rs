@@ -64,3 +64,28 @@ pub struct StrategySwap {
     pub amount_out: u64,
     pub minimum_amount_out: u64,
 }
+
+#[event]
+pub struct PositionOpened {
+    pub vault: Pubkey,
+    pub nft_mint: Pubkey,
+    pub tick_lower: i32,
+    pub tick_upper: i32,
+    pub liquidity: u128,
+}
+
+#[event]
+pub struct LiquidityDecreased {
+    pub vault: Pubkey,
+    pub nft_mint: Pubkey,
+    /// 0 = тек комиссия жинау
+    pub liquidity: u128,
+    pub received_a: u64,
+    pub received_b: u64,
+}
+
+#[event]
+pub struct PositionClosed {
+    pub vault: Pubkey,
+    pub nft_mint: Pubkey,
+}

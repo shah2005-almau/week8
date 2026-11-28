@@ -23,6 +23,17 @@ pub fn shares_for_deposit(amount: u64, total_assets: u64, total_shares: u64) -> 
     u64::try_from(shares).map_err(|_| error!(VaultError::MathOverflow))
 }
 
+/// Share-токендерді жаққанда қайтарылатын токен саны.
+pub fn assets_for_shares(shares: u64, total_assets: u64, total_shares: u64) -> Result<u64> {
+    require!(total_shares > 0, VaultError::InsufficientShares);
+    let assets = (shares as u128)
+        .checked_mul(total_assets as u128)
+        .ok_or(VaultError::MathOverflow)?
+        .checked_div(total_shares as u128)
+        .ok_or(VaultError::MathOverflow)?;
+    u64::try_from(assets).map_err(|_| error!(VaultError::MathOverflow))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -41,6 +52,30 @@ mod tests {
     #[test]
     fn rounds_down() {
         assert_eq!(shares_for_deposit(1, 3, 1).unwrap(), 0);
+    }
+
+    #[test]
+    fn withdraw_proportional() {
+        // vault: 1800 актив, 1500 share → 500 share = 600 токен
+        assert_eq!(assets_for_shares(500, 1_800, 1_500).unwrap(), 600);
+    }
+
+    #[test]
+    fn withdraw_all_returns_everything() {
+        assert_eq!(assets_for_shares(1_500, 1_800, 1_500).unwrap(), 1_800);
+    }
+
+    #[test]
+    fn withdraw_from_empty_fails() {
+        assert!(assets_for_shares(1, 0, 0).is_err());
+    }
+
+    #[test]
+    fn roundtrip_never_profits() {
+        let (assets, supply) = (1_000_003u64, 999_999u64);
+        let s = shares_for_deposit(777, assets, supply).unwrap();
+        let back = assets_for_shares(s, assets + 777, supply + s).unwrap();
+        assert!(back <= 777);
     }
 
     #[test]

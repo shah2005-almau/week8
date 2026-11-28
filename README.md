@@ -8,6 +8,7 @@
 |:---:|---|---|---|
 | 8 | РК1; BUILD SPRINT: каркас Liquidity Vault | Config аккаунты, пайдаланушы PDA-сы, share-токен | [docs/week-08.md](docs/week-08.md) |
 | 9 | Vault: депозит және share-токендер | `deposit` — токен салу → share алу | [docs/week-09.md](docs/week-09.md) |
+| 10 | CPI және vault-тан шығару | `withdraw` — share жағу → PDA қолтаңбасымен қайтару | [docs/week-10.md](docs/week-10.md) |
 
 ## Іске қосу
 

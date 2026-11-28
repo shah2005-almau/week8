@@ -1,7 +1,7 @@
-//! # Liquidity Vault — Week 9: депозит және share-токендер
+//! # Liquidity Vault — Week 10: CPI және vault-тан шығару
 //!
-//! Пайдаланушы токендерін vault-қа салады және өз үлесін білдіретін
-//! share-токендер алады.
+//! Толық цикл: vault құру → депозит (share алу) → шығару (share жағу,
+//! токендер PDA қолтаңбасымен Token Program арқылы қайтарылады).
 
 use anchor_lang::prelude::*;
 
@@ -33,6 +33,11 @@ pub mod liquidity_vault {
     /// Депозит: токен салу → share-токен алу
     pub fn deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
         deposit::handler(ctx, amount)
+    }
+
+    /// Шығару: share жағу → токендерді PDA қолтаңбасымен қайтару
+    pub fn withdraw(ctx: Context<Withdraw>, shares: u64) -> Result<()> {
+        withdraw::handler(ctx, shares)
     }
 
     /// Әкімші баптаулары

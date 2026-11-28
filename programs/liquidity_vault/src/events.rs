@@ -30,3 +30,12 @@ pub struct DepositEvent {
     pub shares: u64,
     pub total_assets: u64,
 }
+
+#[event]
+pub struct WithdrawEvent {
+    pub vault: Pubkey,
+    pub user: Pubkey,
+    pub shares: u64,
+    pub amount: u64,
+    pub total_assets: u64,
+}

@@ -25,7 +25,7 @@ async function expectError(p: Promise<unknown>, code: string) {
   }
 }
 
-describe("Week 9 — Депозит және share-токендер", () => {
+describe("Week 10 — Liquidity Vault: депозит, CPI және шығару", () => {
   const provider = anchor.AnchorProvider.env();
   anchor.setProvider(provider);
   const program = anchor.workspace.LiquidityVault as Program<LiquidityVault>;
@@ -51,6 +51,22 @@ describe("Week 9 — Депозит және share-токендер", () => {
   const deposit = (user: Keypair, amount: number) =>
     program.methods
       .deposit(new BN(amount))
+      .accountsPartial({
+        user: user.publicKey,
+        vaultConfig,
+        tokenMint,
+        shareMint,
+        vaultTokenAccount,
+        userPosition: positionOf(user.publicKey),
+        userTokenAccount: tokenAtaOf(user.publicKey),
+        userShareAccount: shareAtaOf(user.publicKey),
+      })
+      .signers([user])
+      .rpc();
+
+  const withdraw = (user: Keypair, shares: number) =>
+    program.methods
+      .withdraw(new BN(shares))
       .accountsPartial({
         user: user.publicKey,
         vaultConfig,
@@ -180,5 +196,106 @@ describe("Week 9 — Депозит және share-токендер", () => {
         .rpc(),
       "ConstraintSeeds"
     );
+  });
+
+  // ───────────────────────── Week 10: withdraw ─────────────────────────
+  // Осы сәтте: alice = 1250 share, bob = 500 share, total_assets = 1750
+
+  it("шығару: share жағылады, токендер PDA қолтаңбасымен қайтарылады", async () => {
+    const before = await balance(tokenAtaOf(alice.publicKey));
+    await withdraw(alice, 250 * ONE);
+
+    expect(await balance(shareAtaOf(alice.publicKey))).to.eq(1_000 * ONE);
+    expect(await balance(tokenAtaOf(alice.publicKey))).to.eq(before + 250 * ONE);
+    expect(await balance(vaultTokenAccount)).to.eq(1_500 * ONE);
+
+    const mint = await getMint(conn, shareMint);
+    expect(Number(mint.supply)).to.eq(1_500 * ONE);
+
+    const cfg = await program.account.vaultConfig.fetch(vaultConfig);
+    expect(cfg.totalAssets.toNumber()).to.eq(1_500 * ONE);
+
+    const pos = await program.account.userPosition.fetch(positionOf(alice.publicKey));
+    expect(pos.shares.toNumber()).to.eq(1_000 * ONE);
+    expect(pos.deposited.toNumber()).to.eq(1_000 * ONE);
+  });
+
+  it("балансынан көп share шығаруға болмайды", async () => {
+    await expectError(withdraw(bob, 501 * ONE), "InsufficientShares");
+  });
+
+  it("0 share шығару қабылданбайды", async () => {
+    await expectError(withdraw(bob, 0), "ZeroAmount");
+  });
+
+  it("pause кезінде де шығуға болады (пайдаланушы қаражаты бұғатталмайды)", async () => {
+    await program.methods
+      .updateConfig(null, true)
+      .accountsPartial({ authority: admin.publicKey, vaultConfig })
+      .rpc();
+    await withdraw(bob, 100 * ONE);
+    expect(await balance(shareAtaOf(bob.publicKey))).to.eq(400 * ONE);
+    await program.methods
+      .updateConfig(null, false)
+      .accountsPartial({ authority: admin.publicKey, vaultConfig })
+      .rpc();
+  });
+
+  it("бөгде адам басқаның share-аккаунтынан шығара алмайды", async () => {
+    await expectError(
+      program.methods
+        .withdraw(new BN(ONE))
+        .accountsPartial({
+          user: bob.publicKey,
+          vaultConfig,
+          tokenMint,
+          shareMint,
+          vaultTokenAccount,
+          userPosition: positionOf(bob.publicKey),
+          userTokenAccount: tokenAtaOf(bob.publicKey),
+          userShareAccount: shareAtaOf(alice.publicKey), // ← alice-тікі
+        })
+        .signers([bob])
+        .rpc(),
+      "ConstraintTokenOwner"
+    );
+  });
+
+  it("жалған vault token account жіберуге болмайды (has_one)", async () => {
+    await expectError(
+      program.methods
+        .withdraw(new BN(ONE))
+        .accountsPartial({
+          user: bob.publicKey,
+          vaultConfig,
+          tokenMint,
+          shareMint,
+          vaultTokenAccount: tokenAtaOf(alice.publicKey), // ← жалған пул
+          userPosition: positionOf(bob.publicKey),
+          userTokenAccount: tokenAtaOf(bob.publicKey),
+          userShareAccount: shareAtaOf(bob.publicKey),
+        })
+        .signers([bob])
+        .rpc(),
+      "ConstraintHasOne"
+    );
+  });
+
+  it("толық шығару: vault босайды, барлығы өз токенін қайтарады", async () => {
+    await withdraw(alice, 1_000 * ONE);
+    await withdraw(bob, 400 * ONE);
+
+    expect(await balance(tokenAtaOf(alice.publicKey))).to.eq(10_000 * ONE);
+    expect(await balance(tokenAtaOf(bob.publicKey))).to.eq(10_000 * ONE);
+    expect(await balance(vaultTokenAccount)).to.eq(0);
+    expect(Number((await getMint(conn, shareMint)).supply)).to.eq(0);
+
+    const cfg = await program.account.vaultConfig.fetch(vaultConfig);
+    expect(cfg.totalAssets.toNumber()).to.eq(0);
+  });
+
+  it("босаған vault-қа қайта депозит 1:1 жұмыс істейді", async () => {
+    await deposit(bob, 300 * ONE);
+    expect(await balance(shareAtaOf(bob.publicKey))).to.eq(300 * ONE);
   });
 });

@@ -39,3 +39,28 @@ pub struct UserPosition {
     pub last_update: i64,
     pub bump: u8,
 }
+
+/// Vault-тың Raydium CLMM стратегиясы (бір пул).
+/// seeds = ["strategy", vault_config]
+#[account]
+#[derive(InitSpace)]
+pub struct Strategy {
+    pub vault: Pubkey,
+    /// Raydium CLMM пулы (PoolState)
+    pub pool_state: Pubkey,
+    /// Vault-тың негізгі токені
+    pub mint_a: Pubkey,
+    /// Пулдағы екінші токен
+    pub mint_b: Pubkey,
+    /// vault_authority PDA-ға тиесілі токен аккаунттары
+    pub token_a: Pubkey,
+    pub token_b: Pubkey,
+    /// Ашық позицияның NFT минті (Pubkey::default() = позиция жоқ)
+    pub position_nft_mint: Pubkey,
+    pub tick_lower: i32,
+    pub tick_upper: i32,
+    /// Vault-тан стратегияға бөлінген токендер
+    pub allocated: u64,
+    pub authority_bump: u8,
+    pub bump: u8,
+}

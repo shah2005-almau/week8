@@ -9,6 +9,7 @@
 | 8 | РК1; BUILD SPRINT: каркас Liquidity Vault | Config аккаунты, пайдаланушы PDA-сы, share-токен | [docs/week-08.md](docs/week-08.md) |
 | 9 | Vault: депозит және share-токендер | `deposit` — токен салу → share алу | [docs/week-09.md](docs/week-09.md) |
 | 10 | CPI және vault-тан шығару | `withdraw` — share жағу → PDA қолтаңбасымен қайтару | [docs/week-10.md](docs/week-10.md) |
+| 11 | AMM және CLMM (Raydium) | Тест токендері, devnet CLMM пулы, vault стратегиясы | [docs/week-11.md](docs/week-11.md) |
 
 ## Іске қосу
 
@@ -20,3 +21,11 @@ anchor test
 ```
 
 Талаптар: Rust, Solana CLI ≥ 1.18, Anchor CLI 0.30.1, Node 18+, Yarn.
+
+## Devnet скрипттері
+
+```bash
+solana config set --url devnet && solana airdrop 2
+anchor deploy --provider.cluster devnet
+yarn week11:tokens && yarn week11:pool 1 && yarn week11:setup
+```

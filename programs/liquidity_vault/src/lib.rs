@@ -1,7 +1,10 @@
-//! # Liquidity Vault — Week 10: CPI және vault-тан шығару
+//! # Liquidity Vault
 //!
-//! Толық цикл: vault құру → депозит (share алу) → шығару (share жағу,
-//! токендер PDA қолтаңбасымен Token Program арқылы қайтарылады).
+//! Пайдаланушы токендерін қабылдап, оларды Raydium CLMM ликвидтілік
+//! пулына орналастыратын DeFi-vault.
+//!
+//! - 8–10 апта: vault, депозит, шығару (PDA + CPI)
+//! - 11 апта: Raydium CLMM пулы және vault стратегиясы
 
 use anchor_lang::prelude::*;
 
@@ -10,6 +13,7 @@ pub mod errors;
 pub mod events;
 pub mod instructions;
 pub mod math;
+pub mod raydium;
 pub mod state;
 
 use instructions::*;
@@ -38,6 +42,21 @@ pub mod liquidity_vault {
     /// Шығару: share жағу → токендерді PDA қолтаңбасымен қайтару
     pub fn withdraw(ctx: Context<Withdraw>, shares: u64) -> Result<()> {
         withdraw::handler(ctx, shares)
+    }
+
+    /// Vault-ты Raydium CLMM пулына байланыстыру (11-апта)
+    pub fn init_strategy(ctx: Context<InitStrategy>) -> Result<()> {
+        init_strategy::handler(ctx)
+    }
+
+    /// Vault → стратегия: токендерді пулда жұмыс істеуге бөлу
+    pub fn allocate(ctx: Context<StrategyFunds>, amount: u64) -> Result<()> {
+        strategy_funds::allocate_handler(ctx, amount)
+    }
+
+    /// Стратегия → vault: токендерді қайтару
+    pub fn deallocate(ctx: Context<StrategyFunds>, amount: u64) -> Result<()> {
+        strategy_funds::deallocate_handler(ctx, amount)
     }
 
     /// Әкімші баптаулары

@@ -16,4 +16,10 @@ pub enum VaultError {
     InsufficientShares,
     #[msg("Signer is not the vault authority")]
     Unauthorized,
+    #[msg("Account does not match the Raydium CLMM pool / strategy")]
+    InvalidRaydiumAccount,
+    #[msg("Pool mints do not match the vault mints")]
+    PoolMintMismatch,
+    #[msg("Not enough tokens in the strategy account")]
+    InsufficientStrategyBalance,
 }

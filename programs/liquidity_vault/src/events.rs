@@ -39,3 +39,19 @@ pub struct WithdrawEvent {
     pub amount: u64,
     pub total_assets: u64,
 }
+
+#[event]
+pub struct StrategyInitialized {
+    pub vault: Pubkey,
+    pub pool_state: Pubkey,
+    pub mint_b: Pubkey,
+}
+
+#[event]
+pub struct StrategyFundsMoved {
+    pub vault: Pubkey,
+    /// true = vault → стратегия, false = стратегия → vault
+    pub to_strategy: bool,
+    pub amount: u64,
+    pub allocated: u64,
+}

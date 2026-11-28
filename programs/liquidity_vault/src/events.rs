@@ -55,3 +55,12 @@ pub struct StrategyFundsMoved {
     pub amount: u64,
     pub allocated: u64,
 }
+
+#[event]
+pub struct StrategySwap {
+    pub vault: Pubkey,
+    pub a_to_b: bool,
+    pub amount_in: u64,
+    pub amount_out: u64,
+    pub minimum_amount_out: u64,
+}

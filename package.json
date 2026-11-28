@@ -8,7 +8,8 @@
     "lint:fix": "prettier */*.js \"*/**/*{.js,.ts}\" -w",
     "week11:tokens": "ts-node scripts/week11-create-tokens.ts",
     "week11:pool": "ts-node scripts/week11-create-pool.ts",
-    "week11:setup": "ts-node scripts/week11-setup-vault.ts"
+    "week11:setup": "ts-node scripts/week11-setup-vault.ts",
+    "week12:swap": "ts-node scripts/week12-swap.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.30.1",

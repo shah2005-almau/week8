@@ -5,6 +5,7 @@
 //!
 //! - 8–10 апта: vault, депозит, шығару (PDA + CPI)
 //! - 11 апта: Raydium CLMM пулы және vault стратегиясы
+//! - 12 апта: vault-тан Raydium арқылы swap (slippage шектеуімен)
 
 use anchor_lang::prelude::*;
 
@@ -57,6 +58,16 @@ pub mod liquidity_vault {
     /// Стратегия → vault: токендерді қайтару
     pub fn deallocate(ctx: Context<StrategyFunds>, amount: u64) -> Result<()> {
         strategy_funds::deallocate_handler(ctx, amount)
+    }
+
+    /// Vault токендерін Raydium CLMM арқылы айырбастау (12-апта)
+    pub fn swap_via_raydium<'info>(
+        ctx: Context<'_, '_, 'info, 'info, StrategyOp<'info>>,
+        amount_in: u64,
+        minimum_amount_out: u64,
+        a_to_b: bool,
+    ) -> Result<()> {
+        raydium_swap::handler(ctx, amount_in, minimum_amount_out, a_to_b)
     }
 
     /// Әкімші баптаулары

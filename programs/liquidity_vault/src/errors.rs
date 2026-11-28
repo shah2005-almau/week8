@@ -22,4 +22,8 @@ pub enum VaultError {
     PoolMintMismatch,
     #[msg("Not enough tokens in the strategy account")]
     InsufficientStrategyBalance,
+    #[msg("Minimum amount out must be set (slippage protection)")]
+    SlippageNotSet,
+    #[msg("Received less than the minimum amount out")]
+    SlippageExceeded,
 }

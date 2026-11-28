@@ -1,0 +1,20 @@
+# 🏦 Liquidity Vault — Solana (Anchor + Raydium CLMM)
+
+Сквозной жоба: пайдаланушы токендерін қабылдап, оларды **Raydium CLMM** ликвидтілік пулына орналастыратын DeFi-vault.
+
+`Anchor 0.30.1` · `SPL Token` · `PDA` · `CPI` · `Raydium CLMM`
+
+| Апта | Тақырып | Не жасалды | Толығырақ |
+|:---:|---|---|---|
+| 8 | РК1; BUILD SPRINT: каркас Liquidity Vault | Config аккаунты, пайдаланушы PDA-сы, share-токен | [docs/week-08.md](docs/week-08.md) |
+
+## Іске қосу
+
+```bash
+yarn install
+anchor keys sync
+anchor build
+anchor test
+```
+
+Талаптар: Rust, Solana CLI ≥ 1.18, Anchor CLI 0.30.1, Node 18+, Yarn.
